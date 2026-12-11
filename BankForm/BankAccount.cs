@@ -28,6 +28,8 @@ namespace BankManager
             if (data.Balance < 0)
                 throw new ArgumentException(nameof(data.Balance) + " cannot be negative", nameof(data.Balance));
 
+            CentsValidation(data.Balance, nameof(data.Balance));
+
             if (owner == null)
                 throw new ArgumentNullException(nameof(owner));
 
@@ -53,8 +55,7 @@ namespace BankManager
 
         public virtual void Deposit(decimal amount)
         {
-            if (amount <= 0)
-                throw new ArgumentException(nameof(amount) + " must be positive", nameof(amount));
+            AmountValidation(amount);
 
             if (amount > MAX_AMOUNT_FOR_DEPOSIT)
                 throw new ArgumentException(nameof(amount) + " must be less or equal to $" + MAX_AMOUNT_FOR_DEPOSIT, nameof(amount));
@@ -64,13 +65,27 @@ namespace BankManager
 
         public void Withdraw(decimal amount)
         {
-            if (amount <= 0)
-                throw new ArgumentException(nameof(amount) + " must be positive", nameof(amount));
+            AmountValidation(amount);
 
             if (amount > Balance)
                 throw new InvalidOperationException("You do not have enough money on your balance to achieve this operation");
 
             Balance -= amount;
+        }
+
+        private static void AmountValidation(decimal amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentException(nameof(amount) + " must be positive", nameof(amount));
+
+            CentsValidation(amount, nameof(amount));
+        }
+
+        // Money is kept in whole cents: 10.25 is fine, 10.255 is not
+        private static void CentsValidation(decimal amount, string paramName)
+        {
+            if (decimal.Round(amount, 2) != amount)
+                throw new ArgumentException(paramName + " can have at most 2 digits after the point", paramName);
         }
 
         public override bool Equals(object obj)

@@ -48,15 +48,28 @@ namespace BankManager
             {
                 User user = new User(userData);
 
+                RequireFreeUsername(user.Username);
+
                 _users.Add(user.Username, user);
             }
 
+            // The same rules as when the bank is used: one account per user, and every account number is unique
+            HashSet<Guid> accountNumbers = new HashSet<Guid>();
+
             foreach (AccountData accountData in data.Accounts)
             {
+                User owner = GetUser(accountData.OwnerUsername);
+
+                if (FindAccountOf(owner) != null)
+                    throw new AccountAlreadyExistsException($"User '{owner.Username}' has more than one account in the file");
+
+                if (!accountNumbers.Add(accountData.AccountNumber))
+                    throw new ArgumentException($"Account number {accountData.AccountNumber} is used more than once in the file", nameof(data.Accounts));
+
                 if (accountData.InterestRateInPercent.HasValue)
-                    _accounts.Add(new SavingsAccount(accountData, GetUser(accountData.OwnerUsername)));
+                    _accounts.Add(new SavingsAccount(accountData, owner));
                 else
-                    _accounts.Add(new BankAccount(accountData, GetUser(accountData.OwnerUsername)));
+                    _accounts.Add(new BankAccount(accountData, owner));
             }
         }
 
@@ -84,7 +97,16 @@ namespace BankManager
 
         public bool Login(string username, string password)
         {
-            User.UsernameValidation(username);
+            // A username that breaks the rules can't belong to anyone. Answer the same way as for a wrong
+            // username or password, so the login screen doesn't tell what exactly was wrong
+            try
+            {
+                username = User.NormalizeUsername(username);
+            }
+            catch (ArgumentException)
+            {
+                return false;
+            }
 
             if (password == null)
                 throw new ArgumentNullException(nameof(password));
@@ -138,7 +160,7 @@ namespace BankManager
                 return Role.Admin;
             }
 
-            _users.Add(username, new User(name, familyName, Role.Customer, username, password));
+            AddUser(new User(name, familyName, Role.Customer, username, password));
 
             return Role.Customer;
         }
@@ -150,7 +172,13 @@ namespace BankManager
 
             RequireFreeUsername(username);
 
-            _users.Add(username, new User(name, familyName, Role.Admin, username, password));
+            AddUser(new User(name, familyName, Role.Admin, username, password));
+        }
+
+        // The key is the username after User has cleaned it up, so " Miha " and "miha" end up as one user
+        private void AddUser(User user)
+        {
+            _users.Add(user.Username, user);
         }
 
         public void OpenAccount()
@@ -266,7 +294,7 @@ namespace BankManager
 
         private void RequireFreeUsername(string username)
         {
-            User.UsernameValidation(username);
+            username = User.NormalizeUsername(username);
 
             if (_users.ContainsKey(username))
                 throw new UsernameTakenException($"Username '{username}' is already taken");
@@ -304,7 +332,7 @@ namespace BankManager
 
         private User GetUser(string username)
         {
-            User.UsernameValidation(username);
+            username = User.NormalizeUsername(username);
 
             if (!_users.TryGetValue(username, out User user))
                 throw new UserNotFoundException($"User '{username}' is not found");

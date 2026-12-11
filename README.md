@@ -29,7 +29,7 @@ The password itself is never kept. Each user gets a random 16-byte salt, and the
 2. Restore NuGet packages if Visual Studio asks.
 3. Run it and register. The first user is the admin.
 
-Passwords need 8 to 32 characters, with at least 3 capital letters, 2 digits and 1 special symbol. One deposit can be up to $20,000.
+Usernames are 3 to 20 characters: latin letters, digits, `_`, `.` and `-`. Case and spaces around them don't matter, so " Miha " and "miha" are the same user. Passwords need 8 to 32 characters, with at least 3 capital letters, 2 digits and 1 special symbol. One deposit can be up to $20,000, and amounts are in whole cents.
 
 ## Known issues
 

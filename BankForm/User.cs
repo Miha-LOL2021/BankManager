@@ -13,6 +13,9 @@ namespace BankManager
         private const int SALT_BYTES = 16;
         private const int HASH_BYTES = 32;
         private const int ITERATIONS = 100000;
+        private const int MIN_USERNAME_LENGTH = 3;
+        private const int MAX_USERNAME_LENGTH = 20;
+        private const int MAX_NAME_LENGTH = 50;
 
         // Usernames are compared without case everywhere: "Miha" and "miha" are the same user.
         // Bank uses the same comparer for its dictionary, so the rule lives in one place
@@ -29,42 +32,80 @@ namespace BankManager
 
         public User(string name, string familyName, Role role, string username, string password)
         {
-            TextValidation(name, nameof(name));
-            TextValidation(familyName, nameof(familyName));
-            UsernameValidation(username);
+            RoleValidation(role);
             PasswordValidation(password);
 
-            Name = name;
-            FamilyName = familyName;
+            Name = NormalizeName(name, nameof(name));
+            FamilyName = NormalizeName(familyName, nameof(familyName));
             Role = role;
-            Username = username;
+            Username = NormalizeUsername(username);
             _salt = MakeSalt();
             _passwordHash = MakeHash(password, _salt);
         }
 
+        // Data from the file goes through the same rules as a new user
         public User(UserData data)
         {
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
-            TextValidation(data.Name, nameof(data.Name));
-            TextValidation(data.FamilyName, nameof(data.FamilyName));
-            UsernameValidation(data.Username);
+            RoleValidation(data.Role);
             TextValidation(data.Salt, nameof(data.Salt));
             TextValidation(data.PasswordHash, nameof(data.PasswordHash));
 
-            Name = data.Name;
-            FamilyName = data.FamilyName;
-            Username = data.Username;
+            byte[] salt = Convert.FromBase64String(data.Salt);
+
+            if (salt.Length != SALT_BYTES)
+                throw new ArgumentException(nameof(data.Salt) + $" must be {SALT_BYTES} bytes long", nameof(data.Salt));
+
+            Name = NormalizeName(data.Name, nameof(data.Name));
+            FamilyName = NormalizeName(data.FamilyName, nameof(data.FamilyName));
+            Username = NormalizeUsername(data.Username);
             Role = data.Role;
-            _salt = Convert.FromBase64String(data.Salt);
+            _salt = salt;
             _passwordHash = data.PasswordHash;
         }
 
-        // The one rule for a valid username. Bank calls it too before looking a user up
-        public static void UsernameValidation(string username)
+        // The one rule for usernames. Everything that takes a username from outside (register, login,
+        // reset password, delete) goes through it: spaces around it are cut off, then the rules are checked
+        public static string NormalizeUsername(string username)
         {
             TextValidation(username, nameof(username));
+
+            username = username.Trim();
+
+            if (username.Length < MIN_USERNAME_LENGTH || username.Length > MAX_USERNAME_LENGTH)
+                throw new ArgumentException(nameof(username) + $" must be {MIN_USERNAME_LENGTH} to {MAX_USERNAME_LENGTH} characters long", nameof(username));
+
+            foreach (char c in username)
+                if (!IsUsernameChar(c))
+                    throw new ArgumentException(nameof(username) + " can only have latin letters, digits, '_', '.' and '-' in it", nameof(username));
+
+            return username;
+        }
+
+        private static bool IsUsernameChar(char c)
+        {
+            return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-';
+        }
+
+        private static string NormalizeName(string name, string paramName)
+        {
+            TextValidation(name, paramName);
+
+            name = name.Trim();
+
+            if (name.Length > MAX_NAME_LENGTH)
+                throw new ArgumentException(paramName + $" must be at most {MAX_NAME_LENGTH} characters long", paramName);
+
+            return name;
+        }
+
+        // A role from the file can be any number, not only Customer or Admin
+        private static void RoleValidation(Role role)
+        {
+            if (!Enum.IsDefined(typeof(Role), role))
+                throw new ArgumentException($"Unknown role '{role}'", nameof(role));
         }
 
         private static void TextValidation(string value, string paramName)

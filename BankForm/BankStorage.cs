@@ -15,7 +15,16 @@ namespace BankManager
         {
             string json = JsonSerializer.Serialize(data, Options);
 
-            File.WriteAllText(DataFile, json);
+            // Write to a temporary file first and swap it in only when it's complete.
+            // If the app crashes in the middle of writing, the old file stays whole
+            string tempFile = DataFile + ".tmp";
+
+            File.WriteAllText(tempFile, json);
+
+            if (File.Exists(DataFile))
+                File.Replace(tempFile, DataFile, null);
+            else
+                File.Move(tempFile, DataFile);
         }
 
         public static BankData Load()
