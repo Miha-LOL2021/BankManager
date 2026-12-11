@@ -2,7 +2,7 @@
 
 namespace Project3
 {
-    internal sealed class AccountAlreadyExistsException : Exception
+    internal sealed class AccountAlreadyExistsException : BankException
     {
         public AccountAlreadyExistsException(string message) : base(message) { }
     }

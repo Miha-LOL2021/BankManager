@@ -1,272 +1,135 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace Project3
 {
     public partial class BankForm : Form
     {
+        private readonly Bank _bank = new Bank("Bank Manager");
+
         public BankForm()
         {
             InitializeComponent();
+
+            RefreshView();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void btnRegister_Click(object sender, EventArgs e)
         {
-            if (TextBoxPasswordCreate.Text == "")
-            {
-                messageBox("Account must have any password. Please enter a password", "Creation Failed");
-            }
-            else if (TextBoxPasswordCreate.Text.Length < 8 || TextBoxPasswordCreate.Text.Length > 16)
-            {
-                messageBox("Password must have at list 8 digits and less than 16 digits", "Creation Failed");
-            }
-            else
-            {
-                if (InterestRate.Value > 0)
-                {
-                    BankAccount account = new SavingsAccount(OwnerName.Text, InterestRate.Value, TextBoxPasswordCreate.Text);
-
-                    addToList(account);
-                    if (isAdmin)
-                        account.showPassword();
-
-                    OwnerName.Clear();
-                    TextBoxPasswordCreate.Clear();
-                    InterestRate.Value = 0;
-                }
-                else
-                {
-                    BankAccount account = new BankAccount(OwnerName.Text, TextBoxPasswordCreate.Text);
-
-                    addToList(account);
-                    if (isAdmin)
-                        account.showPassword();
-
-                    OwnerName.Clear();
-                    TextBoxPasswordCreate.Clear();
-                }
-            }
+            // TODO: call _bank.RegisterCustomer(txtName.Text, txtFamilyName.Text, txtUsername.Text, txtPassword.Text), then ShowInfo(...) via Run(...)
         }
 
-        private void button4_Click(object sender, EventArgs e)
+        private void btnLogin_Click(object sender, EventArgs e)
         {
-            if (currentUser != null || isAdmin)
-            {
-                if (isAdmin)
-                {
-                    if (BankAccountGrid.SelectedRows.Count > 0)
-                    {
-                        List<BankAccount> accountsToRemove = new List<BankAccount>();
-
-                        foreach (DataGridViewRow row in BankAccountGrid.SelectedRows)
-                        {
-                            if (row.DataBoundItem is BankAccount account)
-                            {
-                                accountsToRemove.Add(account);
-                            }
-                        }
-
-                        foreach (BankAccount account in accountsToRemove)
-                        {
-                            listBankAccounts.Remove(account);
-                        }
-
-                        BankAccountGrid.CurrentCell = null;
-                        refreshAndSaveGrid();
-                    }
-                    else
-                    {
-                        messageBox("Please select at least one row to delete.", "Deletion Failed");
-                    }
-                }
-                else
-                {
-                    messageBox("You do not have permission to delete this account", "Deletion Failed");
-                }
-            }
-            else
-            {
-                messageBox("To perform any actions you need to login", "Operation failed");
-            }
+            // TODO: call _bank.Login(txtUsername.Text, txtPassword.Text); if it returns false -> ShowError("Wrong username or password"), then txtPassword.Clear() via Run(...)
         }
 
-        private void button5_Click(object sender, EventArgs e)
+        private void btnLogout_Click(object sender, EventArgs e)
         {
-            bool isNameWasRight = false;
-            bool isPasswordWasRight = false;
-
-            if (TextBoxNameCheck.Text != "" || TextBoxPasswordCheck.Text != "")
-            {
-                if (!isAdminCheck(TextBoxNameCheck.Text, TextBoxPasswordCheck.Text))
-                {
-                    foreach (BankAccount account in listBankAccounts)
-                    {
-                        if (account.Owner == TextBoxNameCheck.Text)
-                        {
-                            var result = account.passwordCheck(TextBoxPasswordCheck.Text);
-                            var (msg, titleMsg) = result.Value;
-
-                            if (titleMsg == "Login Successfully")
-                            {
-                                currentUser = account;
-
-                                MessageBox.Show(msg, titleMsg, MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
-
-                                isPasswordWasRight = true;
-
-                                TextBoxPasswordCheck.Clear();
-                                TextBoxNameCheck.Clear();
-
-                                foreach (var acc in listBankAccounts)
-                                {
-                                    acc.unShowPassword();
-                                }
-
-                                isAdmin = false;
-                            }
-
-                            isNameWasRight = true;
-                        }
-                    }
-                }
-
-                if (isAdmin)
-                {
-                    MessageBox.Show("Login as Admin complete", "Login Successfully", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
-
-                    TextBoxPasswordCheck.Clear();
-                    TextBoxNameCheck.Clear();
-                }
-                else
-                {
-                    if (!isNameWasRight || !isPasswordWasRight)
-                    {
-                        messageBox("Wrong name or wrong password. Please try again", "Login Failed");
-
-                        isNameWasRight = false;
-                        isPasswordWasRight = false;
-                    }
-                }
-
-                refreshAndSaveGrid();
-            }
-            else
-            {
-                messageBox("You don't enter any name or password. Please enter password and name", "Login Failed");
-            }
+            // TODO: call _bank.Logout() via Run(...)
         }
 
-        private void button1_Click_1(object sender, EventArgs e)
+        private void btnChangePassword_Click(object sender, EventArgs e)
         {
-            if (currentUser != null || isAdmin)
-            {
-                if (isAdmin)
-                {
-                    listBankAccounts.Clear();
-                    refreshAndSaveGrid();
-                }
-                else
-                {
-                    messageBox("You do not have permission to delete all accounts", "Deletion Failed");
-                }
-            }
-            else
-            {
-                messageBox("To perform any actions you need to login", "Operation failed");
-            }
+            // TODO: call _bank.ChangePassword(txtPassword.Text, txtNewMyPassword.Text), then clear both fields via Run(...)
         }
 
-        private void DeleteYourAccount_Click(object sender, EventArgs e)
+        private void btnOpenAccount_Click(object sender, EventArgs e)
         {
-            if (currentUser != null || isAdmin)
-            {
-                listBankAccounts.Remove(currentUser);
-                refreshAndSaveGrid();
-            }
-            else
-            {
-                messageBox("To perform any actions you need to login", "Operation failed");
-            }
+            // TODO: call _bank.OpenAccount() via Run(...)
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void btnOpenSavings_Click(object sender, EventArgs e)
         {
-            if (isAdmin)
-            {
-                if (BankAccountGrid.CurrentRow?.DataBoundItem is BankAccount account)
-                {
-                    var result = account.deposit(Amount.Value);
-                    if (result.HasValue)
-                    {
-                        var (msg, titleMsg) = result.Value;
-                        messageBox(msg, titleMsg);
-                    }
-
-                    refreshAndSaveGrid();
-                }
-                else
-                {
-                    messageBox("Please select an account first", "No Account Selected");
-                }
-            }
-            else if (currentUser != null)
-            {
-                var result = currentUser.deposit(Amount.Value);
-
-                if (result.HasValue)
-                {
-                    var (msg, titleMsg) = result.Value;
-                    messageBox(msg, titleMsg);
-                }
-
-                refreshAndSaveGrid();
-            }
-            else
-            {
-                messageBox("To perform any actions you need to login", "Operation failed");
-            }
+            // TODO: call _bank.OpenSavingsAccount(numInterestRate.Value) via Run(...)
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        // Example: every button calls one Bank method inside Run(...)
+        private void btnDeposit_Click(object sender, EventArgs e)
         {
-            if (isAdmin)
-            {
-                if (BankAccountGrid.CurrentRow?.DataBoundItem is BankAccount account)
-                {
-                    var result = account.withdraw(Amount.Value);
-                    if (result.HasValue)
-                    {
-                        var (msg, titleMsg) = result.Value;
-                        messageBox(msg, titleMsg);
-                    }
+            Run(() => _bank.Deposit(numAmount.Value));
+        }
 
-                    refreshAndSaveGrid();
-                }
-                else
-                {
-                    messageBox("Please select an account first", "No Account Selected");
-                }
-            }
-            else if (currentUser != null)
-            {
-                var result = currentUser.withdraw(Amount.Value);
-                if (result.HasValue)
-                {
-                    var (msg, titleMsg) = result.Value;
-                    messageBox(msg, titleMsg);
-                }
-
-                 ();
-            }
-            else
-            {
-                messageBox("To perform any actions you need to login", "Operation failed");
-            }
-
-        public void messageBox(string msg, string titleMsg)
+        private void btnWithdraw_Click(object sender, EventArgs e)
         {
-            MessageBox.Show(msg, titleMsg, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            // TODO: call _bank.Withdraw(numAmount.Value) via Run(...)
+        }
+
+        private void btnDeleteMyAccount_Click(object sender, EventArgs e)
+        {
+            // TODO: call if (Confirm(...)) -> _bank.DeleteCurrentAccount() via Run(...)
+        }
+
+        private void btnDeleteMe_Click(object sender, EventArgs e)
+        {
+            // TODO: call if (Confirm(...)) -> _bank.DeleteCurrentAccountAndUser() via Run(...)
+        }
+
+        private void btnResetPassword_Click(object sender, EventArgs e)
+        {
+            // TODO: call _bank.ResetPassword(txtTargetUsername.Text, txtNewPassword.Text) via Run(...)
+        }
+
+        private void btnDeleteAccount_Click(object sender, EventArgs e)
+        {
+            // TODO: call if (Confirm(...)) -> _bank.DeleteAccount(txtTargetUsername.Text) via Run(...)
+        }
+
+        private void btnDeleteUser_Click(object sender, EventArgs e)
+        {
+            // TODO: call if (Confirm(...)) -> _bank.DeleteAccountAndUser(txtTargetUsername.Text) via Run(...)
+        }
+
+        private void btnCreateAdmin_Click(object sender, EventArgs e)
+        {
+            // TODO: call _bank.CreateAdmin(txtName.Text, txtFamilyName.Text, txtTargetUsername.Text, txtNewPassword.Text) via Run(...)
+        }
+
+        // Runs a bank operation, shows its error if it fails and updates the screen anyway
+        private void Run(Action operation)
+        {
+            try
+            {
+                operation();
+            }
+            catch (Exception ex) when (ex is BankException || ex is ArgumentException || ex is InvalidOperationException)
+            {
+                // ArgumentException adds "Parameter name: ..." on a second line, the user does not need it
+                ShowError(ex.Message.Split(new[] { Environment.NewLine }, StringSplitOptions.None)[0]);
+            }
+
+            RefreshView();
+        }
+
+        private void RefreshView()
+        {
+            bool loggedIn = _bank.CurrentUser != null;
+
+            lblCurrentUser.Text = loggedIn
+                ? $"Logged in as {_bank.CurrentUser}" + (_bank.IsAdmin ? " (admin)" : "")
+                : "Not logged in";
+
+            grpMoney.Enabled = loggedIn;
+            grpAdmin.Visible = _bank.IsAdmin;
+            btnLogout.Enabled = loggedIn;
+            btnChangePassword.Enabled = loggedIn;
+
+            dgvAccounts.DataSource = loggedIn ? _bank.GetVisibleAccounts() : null;
+        }
+
+        private static bool Confirm(string question)
+        {
+            return MessageBox.Show(question, "Are you sure?", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+        }
+
+        private static void ShowInfo(string text)
+        {
+            MessageBox.Show(text, "Done", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private static void ShowError(string text)
+        {
+            MessageBox.Show(text, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 }

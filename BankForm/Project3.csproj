@@ -79,6 +79,7 @@
   <ItemGroup>
     <Compile Include="Bank.cs" />
     <Compile Include="BankAccount.cs" />
+    <Compile Include="BankException.cs" />
     <Compile Include="BankForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -86,6 +87,7 @@
       <DependentUpon>BankForm.cs</DependentUpon>
     </Compile>
     <Compile Include="AccountAlreadyExistsException.cs" />
+    <Compile Include="AccountInfo.cs" />
     <Compile Include="AccountNotFoundException.cs" />
     <Compile Include="LastAdminException.cs" />
     <Compile Include="NotLoggedInException.cs" />

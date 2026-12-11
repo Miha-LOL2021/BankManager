@@ -143,6 +143,20 @@ namespace Project3
             RemoveUser(_currentUser);
         }
 
+        // Rows for the accounts table: admin sees all accounts, customer sees only his own
+        public List<AccountInfo> GetVisibleAccounts()
+        {
+            RequireLogin();
+
+            List<AccountInfo> rows = new List<AccountInfo>();
+
+            foreach (BankAccount account in _accounts)
+                if (IsAdmin || account.Owner.Equals(_currentUser))
+                    rows.Add(new AccountInfo(account));
+
+            return rows;
+        }
+
         public void ChangePassword(string oldPassword, string newPassword)
         {
             RequireLogin();

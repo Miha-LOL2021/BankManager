@@ -2,7 +2,7 @@
 
 namespace Project3
 {
-    internal sealed class AccountNotFoundException : Exception
+    internal sealed class AccountNotFoundException : BankException
     {
         public AccountNotFoundException(string message) : base(message) { }
     }
