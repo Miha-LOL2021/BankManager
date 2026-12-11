@@ -1,22 +1,33 @@
 # BankManager
 
-A small bank app I made in C# with Windows Forms. You can create a regular account or a savings account, log in, deposit and withdraw money. Accounts are saved to `accounts.json` next to the exe, so they're still there after you close the app.
+A small bank app I made in C# with Windows Forms. You register, log in, open a regular or a savings account, and deposit or withdraw money. A savings account is just `BankAccount` with an interest rate on top: every deposit gets the interest added to it.
 
-A savings account is just `BankAccount` with an interest rate on top: every deposit gets the interest added to it. There's also an admin login that can see all accounts, work with any of them and delete them.
+The first person who registers becomes the admin. The admin sees all accounts in the table and can reset someone's password, close their account, delete a user or add another admin. Everyone else only sees their own account.
+
+## How it's built
+
+I rewrote this project once. The first version had almost everything in the form, so now it's split up:
+
+- `Bank` is the only thing the form talks to. It keeps the users and accounts and checks who is logged in and what they're allowed to do.
+- `User` holds the name, role and password hash.
+- `BankAccount` and `SavingsAccount` only deal with money.
+- Errors are my own exceptions (`UsernameTakenException`, `LastAdminException` and so on). They all come from `BankException`, so the form catches them in one place and shows the message.
+- `BankForm` reads the fields, calls one `Bank` method per button and redraws the screen.
+
+## How passwords are stored
+
+The password itself is never kept. Each user gets a random 16-byte salt, and the password is hashed with PBKDF2 (SHA-256, 100,000 iterations). Only the salt and the hash are stored, and changing or resetting a password makes a new salt.
 
 ## How to run
 
 1. Open `BankForm/Project3.csproj` in Visual Studio (it's .NET Framework 4.7.2, so Windows only).
-2. Restore NuGet packages (right click the project, Restore NuGet Packages). It needs System.Text.Json.
-3. Run it.
+2. Restore NuGet packages if Visual Studio asks.
+3. Run it and register. The first user is the admin.
 
-Passwords have to be 8 to 16 characters. The admin login is in the code, see below.
+Passwords need 8 to 32 characters, with at least 3 capital letters, 2 digits and 1 special symbol. One deposit can be up to $20,000.
 
 ## Known issues
 
-- Passwords are stored in plain text in `accounts.json`. I want to switch to salted hashes (PBKDF2).
-- The admin login (`Admin` / `admin123`) is hardcoded in `Form1.cs`.
-- When the admin logs in, everyone's password is shown in the table.
-- Almost all the logic is in `Form1.cs`. It should be split up so the form only handles the UI.
-- `deposit()` doesn't check for negative amounts itself. Right now only the number box on the form stops that.
-- Owner names don't have to be unique, and login goes by name, so two people with the same name will run into problems.
+- Nothing is saved yet, so everything is gone when you close the app. Next step is a JSON file that keeps only the salts and hashes, not the passwords.
+- Each user can have only one account.
+- Interest is added on every deposit, not over time like in a real bank.
