@@ -1,0 +1,263 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace Project3
+{
+    internal sealed class Bank
+    {
+        private readonly List<BankAccount> _accounts = new List<BankAccount>();
+        private readonly Dictionary<string, User> _users = new Dictionary<string, User>(StringComparer.OrdinalIgnoreCase);
+
+        private User _currentUser;
+
+        public string Name { get; }
+        public string CurrentUser => _currentUser?.Username;
+        public bool IsAdmin => _currentUser?.Role == Role.Admin;
+
+        public Bank(string name)
+        {
+            if (name == null)
+                throw new ArgumentNullException(nameof(name));
+
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException(nameof(name) + " cannot be empty", nameof(name));
+
+            Name = name;
+        }
+
+        public bool Login(string username, string password)
+        {
+            UsernameValidation(username);
+
+            if (password == null)
+                throw new ArgumentNullException(nameof(password));
+
+            if (string.IsNullOrWhiteSpace(password))
+                throw new ArgumentException(nameof(password) + " cannot be empty", nameof(password));
+
+            if (!_users.TryGetValue(username, out User user))
+                return false;
+
+            if (user.CheckPassword(password))
+            {
+                _currentUser = user;
+
+                return true;
+            }
+
+            return false;
+        }
+
+        public void Logout()
+        {
+            RequireLogin();
+
+            _currentUser = null;
+        }
+
+        public void Deposit(decimal amount)
+        {
+            RequireLogin();
+
+            GetAccountOf(_currentUser).Deposit(amount);
+        }
+
+        public void Withdraw(decimal amount)
+        {
+            RequireLogin();
+
+            GetAccountOf(_currentUser).Withdraw(amount);
+        }
+
+        public void RegisterCustomer(string name, string familyName, string username, string password)
+        {
+            RequireFreeUsername(username);
+
+            // The very first user of the bank becomes its admin
+            if (_users.Count == 0)
+                CreateAdmin(name, familyName, username, password);
+            else
+                _users.Add(username, new User(name, familyName, Role.Customer, username, password));
+        }
+
+        public void CreateAdmin(string name, string familyName, string username, string password)
+        {
+            if (_users.Count != 0)
+                RequireAdmin();
+
+            RequireFreeUsername(username);
+
+            _users.Add(username, new User(name, familyName, Role.Admin, username, password));
+        }
+
+        public void OpenAccount()
+        {
+            RequireLogin();
+            RequireNoAccount();
+
+            _accounts.Add(new BankAccount(_currentUser));
+        }
+
+        public void OpenSavingsAccount(decimal interestRateInPercent)
+        {
+            RequireLogin();
+            RequireNoAccount();
+
+            _accounts.Add(new SavingsAccount(_currentUser, interestRateInPercent));
+        }
+
+        public void DeleteAccount(string username)
+        {
+            RequireAdmin();
+
+            User user = GetUser(username);
+
+            _accounts.Remove(GetAccountOf(user));
+
+            if (user.Equals(_currentUser))
+                Logout();
+        }
+
+        public void DeleteAccountAndUser(string username)
+        {
+            RequireAdmin();
+
+            User user = GetUser(username);
+
+            RemoveUser(user);
+        }
+
+        public void DeleteCurrentAccount()
+        {
+            RequireLogin();
+
+            _accounts.Remove(GetAccountOf(_currentUser));
+
+            Logout();
+        }
+
+        public void DeleteCurrentAccountAndUser()
+        {
+            RequireLogin();
+
+            RemoveUser(_currentUser);
+        }
+
+        public void ChangePassword(string oldPassword, string newPassword)
+        {
+            RequireLogin();
+
+            _currentUser.ChangePassword(oldPassword, newPassword);
+        }
+
+        public void ResetPassword(string username, string newPassword)
+        {
+            RequireAdmin();
+
+            GetUser(username).ResetPassword(newPassword);
+        }
+
+        // Removes the user and his account (if he has one). The last admin cannot be removed
+        private void RemoveUser(User user)
+        {
+            RequireNotLastAdmin(user);
+
+            BankAccount account = FindAccountOf(user);
+
+            if (account != null)
+                _accounts.Remove(account);
+
+            _users.Remove(user.Username);
+
+            if (user.Equals(_currentUser))
+                Logout();
+        }
+
+        private void RequireLogin()
+        {
+            if (_currentUser == null)
+                throw new NotLoggedInException("You must log in to perform this operation");
+        }
+
+        private void RequireAdmin()
+        {
+            RequireLogin();
+
+            if (_currentUser.Role != Role.Admin)
+                throw new PermissionDeniedException("You must be an admin to perform this operation");
+        }
+
+        private void RequireFreeUsername(string username)
+        {
+            UsernameValidation(username);
+
+            if (_users.ContainsKey(username))
+                throw new UsernameTakenException($"Username '{username}' is already taken");
+        }
+
+        private void RequireNoAccount()
+        {
+            if (FindAccountOf(_currentUser) != null)
+                throw new AccountAlreadyExistsException($"User '{_currentUser.Username}' already has an account");
+        }
+
+        private void RequireNotLastAdmin(User user)
+        {
+            if (user.Role != Role.Admin)
+                return;
+
+            int adminsCount = 0;
+
+            foreach (User u in _users.Values)
+                if (u.Role == Role.Admin)
+                    adminsCount++;
+
+            if (adminsCount <= 1)
+                throw new LastAdminException("The last admin of the bank cannot be deleted");
+        }
+
+        private static void UsernameValidation(string username)
+        {
+            if (username == null)
+                throw new ArgumentNullException(nameof(username));
+
+            if (string.IsNullOrWhiteSpace(username))
+                throw new ArgumentException(nameof(username) + " cannot be empty", nameof(username));
+        }
+
+        private User GetUser(string username)
+        {
+            UsernameValidation(username);
+
+            if (!_users.TryGetValue(username, out User user))
+                throw new UserNotFoundException($"User '{username}' is not found");
+
+            return user;
+        }
+
+        // Returns the account of the user, or null if the user has no account
+        private BankAccount FindAccountOf(User user)
+        {
+            foreach (BankAccount account in _accounts)
+                if (account.Owner.Equals(user))
+                    return account;
+
+            return null;
+        }
+
+        private BankAccount GetAccountOf(User user)
+        {
+            BankAccount account = FindAccountOf(user);
+
+            if (account == null)
+                throw new AccountNotFoundException($"User '{user.Username}' does not have an account");
+
+            return account;
+        }
+
+        public override string ToString()
+        {
+            return $"Name:{Name}, Current user:{_currentUser}";
+        }
+    }
+}

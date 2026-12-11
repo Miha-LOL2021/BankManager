@@ -1,97 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Security.Principal;
-using System.Text;
-using System.Text.Json;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Project3
 {
-    public partial class Form1 : Form
+    public partial class BankForm : Form
     {
-        BindingList<BankAccount> listBankAccounts = new BindingList<BankAccount>();
-
-        private BankAccount currentUser;
-
-        private bool isAdmin;
-
-        public Form1()
+        public BankForm()
         {
             InitializeComponent();
-
-            BankAccountGrid.AllowUserToAddRows = false;
-
-            loadAccounts();
-
-            BankAccountGrid.DataSource = listBankAccounts;
-
-            Amount.Maximum = 1000000;
-
-            foreach (var account in listBankAccounts)
-            {
-                account.unShowPassword();
-            }
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label1_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-            
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label1_Click_2(object sender, EventArgs e)
-        {
-
-        }
-
-        private void numericUpDown1_ValueChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void InterestRate_ValueChanged(object sender, EventArgs e)
-        {
-
-        }
-        private void label1_Click_3(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox1_TextChanged_1(object sender, EventArgs e)
-        {
-
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -130,15 +47,6 @@ namespace Project3
                     TextBoxPasswordCreate.Clear();
                 }
             }
-        }
-
-        private void refreshAndSaveGrid()
-        {
-            string jsonString = JsonSerializer.Serialize(listBankAccounts);
-            File.WriteAllText("accounts.json", jsonString);
-
-            BankAccountGrid.DataSource = null;
-            BankAccountGrid.DataSource = listBankAccounts;
         }
 
         private void button4_Click(object sender, EventArgs e)
@@ -194,7 +102,7 @@ namespace Project3
                 {
                     foreach (BankAccount account in listBankAccounts)
                     {
-                        if (account.owner == TextBoxNameCheck.Text)
+                        if (account.Owner == TextBoxNameCheck.Text)
                         {
                             var result = account.passwordCheck(TextBoxPasswordCheck.Text);
                             var (msg, titleMsg) = result.Value;
@@ -319,7 +227,6 @@ namespace Project3
                 messageBox("To perform any actions you need to login", "Operation failed");
             }
         }
-            
 
         private void button3_Click(object sender, EventArgs e)
         {
@@ -350,61 +257,16 @@ namespace Project3
                     messageBox(msg, titleMsg);
                 }
 
-                refreshAndSaveGrid();
+                 ();
             }
             else
             {
                 messageBox("To perform any actions you need to login", "Operation failed");
             }
-        }
-
-        public void addToList(BankAccount bankAccount)
-        {
-            if (bankAccount.owner.Length > 1 && bankAccount.owner.Any(char.IsLetter))
-            {
-                listBankAccounts.Add(bankAccount);
-                refreshAndSaveGrid();
-            }
-            else
-            {
-                messageBox("Please enter your real name", "Creation Failed");
-            }
-        }
-
-        public void loadAccounts()
-        {
-            if (File.Exists("accounts.json"))
-            {
-                string jsonString = File.ReadAllText("accounts.json");
-
-                List<BankAccount> accounts =
-                    JsonSerializer.Deserialize<List<BankAccount>>(jsonString)
-                    ?? new List<BankAccount>();
-
-                listBankAccounts = new BindingList<BankAccount>(accounts);
-            }
-        }
 
         public void messageBox(string msg, string titleMsg)
         {
             MessageBox.Show(msg, titleMsg, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
-        public bool isAdminCheck(string owner, string password)
-        {
-            if (owner == "Admin" && password == "admin123")
-            {
-                isAdmin = true;
-
-                foreach (var account in listBankAccounts)
-                {
-                    account.showPassword();
-                }
-
-                return true;
-            }
-
-            return false;
         }
     }
 }

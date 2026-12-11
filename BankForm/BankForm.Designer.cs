@@ -1,6 +1,6 @@
 ﻿namespace Project3
 {
-    partial class Form1
+    partial class BankForm
     {
         /// <summary>
         /// Required designer variable.
@@ -64,7 +64,6 @@
             this.LabelOwner.Size = new System.Drawing.Size(120, 37);
             this.LabelOwner.TabIndex = 0;
             this.LabelOwner.Text = "Owner:";
-            this.LabelOwner.Click += new System.EventHandler(this.label1_Click_1);
             // 
             // OwnerName
             // 
@@ -74,7 +73,6 @@
             this.OwnerName.Name = "OwnerName";
             this.OwnerName.Size = new System.Drawing.Size(416, 44);
             this.OwnerName.TabIndex = 1;
-            this.OwnerName.TextChanged += new System.EventHandler(this.textBox1_TextChanged);
             // 
             // BankAccountGrid
             // 
@@ -87,7 +85,6 @@
             this.BankAccountGrid.RowHeadersWidth = 51;
             this.BankAccountGrid.Size = new System.Drawing.Size(786, 596);
             this.BankAccountGrid.TabIndex = 2;
-            this.BankAccountGrid.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridView1_CellContentClick);
             // 
             // CreateAccount
             // 
@@ -142,7 +139,6 @@
             this.LabelAmount.Size = new System.Drawing.Size(138, 37);
             this.LabelAmount.TabIndex = 6;
             this.LabelAmount.Text = "Amount:";
-            this.LabelAmount.Click += new System.EventHandler(this.label2_Click);
             // 
             // Amount
             // 
@@ -153,7 +149,6 @@
             this.Amount.Name = "Amount";
             this.Amount.Size = new System.Drawing.Size(416, 44);
             this.Amount.TabIndex = 7;
-            this.Amount.ValueChanged += new System.EventHandler(this.numericUpDown1_ValueChanged);
             // 
             // Delete
             // 
@@ -217,7 +212,6 @@
             this.LabelInterestRate.Size = new System.Drawing.Size(254, 37);
             this.LabelInterestRate.TabIndex = 13;
             this.LabelInterestRate.Text = "Interest rate (%):";
-            this.LabelInterestRate.Click += new System.EventHandler(this.label1_Click_2);
             // 
             // InterestRate
             // 
@@ -228,7 +222,6 @@
             this.InterestRate.Name = "InterestRate";
             this.InterestRate.Size = new System.Drawing.Size(278, 44);
             this.InterestRate.TabIndex = 14;
-            this.InterestRate.ValueChanged += new System.EventHandler(this.InterestRate_ValueChanged);
             // 
             // TextBoxPasswordCreate
             // 
@@ -238,7 +231,6 @@
             this.TextBoxPasswordCreate.Name = "TextBoxPasswordCreate";
             this.TextBoxPasswordCreate.Size = new System.Drawing.Size(416, 44);
             this.TextBoxPasswordCreate.TabIndex = 16;
-            this.TextBoxPasswordCreate.TextChanged += new System.EventHandler(this.textBox1_TextChanged_1);
             // 
             // labelPassword
             // 
@@ -251,7 +243,6 @@
             this.labelPassword.Size = new System.Drawing.Size(167, 37);
             this.labelPassword.TabIndex = 15;
             this.labelPassword.Text = "Password:";
-            this.labelPassword.Click += new System.EventHandler(this.label1_Click_3);
             // 
             // LabelName
             // 
@@ -332,7 +323,6 @@
             this.Margin = new System.Windows.Forms.Padding(4);
             this.Name = "Form1";
             this.Text = "Form1";
-            this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.BankAccountGrid)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Amount)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.InterestRate)).EndInit();
