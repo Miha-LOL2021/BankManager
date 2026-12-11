@@ -1,32 +1,32 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Project3
 {
-    internal class SavingsAccount: BankAccount
+    internal sealed class SavingsAccount: BankAccount
     {
-        [JsonInclude]
-        public decimal interestRate { get; private set; }
+        public decimal InterestRate { get; }
 
-        public SavingsAccount(string owner, decimal interestRate, string password) : base (owner, password)
+        public SavingsAccount(User owner, decimal interestRateInPercent) : base (owner)
         {
-            this.interestRate = interestRate;
+            if (interestRateInPercent <= 0)
+                throw new ArgumentException(nameof(interestRateInPercent) + " must be positive", nameof(interestRateInPercent));
+
+            if (interestRateInPercent > 100)
+                throw new ArgumentException(nameof(interestRateInPercent) + " must be less or equal to 100", nameof(interestRateInPercent));
+
+            InterestRate = interestRateInPercent;
         }
 
-        public override (string msg, string titleMsg)? deposit(decimal amount)
+        public override void Deposit(decimal amount)
         {
-            if (amount > 20000)
-            {
-                return ("Number can't be more than 20,000", "Deposit Failed");
-            }
+            base.Deposit(amount);
 
-            balance += amount + amount*(interestRate / 100);
-            return null;
+            Balance += Math.Round(amount * (InterestRate / 100), 2);
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + $", Interest rate:{InterestRate}%";
         }
     }
 }

@@ -1,96 +1,65 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Text.Json.Serialization;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace Project3
 {
-    [JsonDerivedType(typeof(SavingsAccount), "savings")]
-
-    public class BankAccount
+    internal class BankAccount
     {
+        private const int MAX_AMOUNT_FOR_DEPOSIT = 20000;
 
-        [JsonInclude]
-        public string owner { get; private set; }
+        public User Owner { get; }
+        public Guid AccountNumber { get; }
+        public decimal Balance { get; protected set; }
 
-        [JsonInclude]
-        public Guid accountNumber { get; private set; }
-
-        [JsonInclude]
-        public decimal balance { get; protected set; }
-
-        [JsonInclude]
-        public string password { get; protected set; }
-
-        [JsonInclude]
-        protected string noCensorshipPassword;
-
-        public BankAccount()
+        public BankAccount(User owner)
         {
+            if (owner == null)
+                throw new ArgumentNullException(nameof(owner));
 
-        }
-        public BankAccount(string ownerName, string password)
-        {
-            this.owner = ownerName;
-            noCensorshipPassword = password;
-            accountNumber = Guid.NewGuid();
-            balance = 0;
-            this.password = "********";
+            Owner = owner;
+            AccountNumber = Guid.NewGuid();
+            Balance = 0;
         }
 
-        public virtual (string msg, string titleMsg)? deposit(decimal amount)
+        public virtual void Deposit(decimal amount)
         {
-            if (amount > 20000)
-            {
-                return ("Number can't be more than 20,000", "Deposit Failed");
-            }
+            if (amount <= 0)
+                throw new ArgumentException(nameof(amount) + " must be positive", nameof(amount));
 
-            balance += amount;
-            return null;
+            if (amount > MAX_AMOUNT_FOR_DEPOSIT)
+                throw new ArgumentException(nameof(amount) + " must be less or equal to $" + MAX_AMOUNT_FOR_DEPOSIT, nameof(amount));
+
+            Balance += amount;
         }
 
-        public (string msg, string titleMsg)? withdraw(decimal amount)
+        public void Withdraw(decimal amount)
         {
-            if (amount < 0)
-            {
-                return ("Number can't be negative", "Withdraw Failed");
-            }
-            if (balance - amount >= 0)
-            {
-                balance -= amount;
-            }
-            else
-            {
-                return ("The amount of money in your account less than what you are trying to withdraw.", "Withdraw Failed");
-            }
+            if (amount <= 0)
+                throw new ArgumentException(nameof(amount) + " must be positive", nameof(amount));
 
-            return null;
+            if (amount > Balance)
+                throw new InvalidOperationException("You do not have enough money on your balance to achieve this operation");
+
+            Balance -= amount;
         }
 
-        public (string msg, string titleMsg)? passwordCheck(string password)
+        public override bool Equals(object obj)
         {
-            if (password == noCensorshipPassword)
-            {
-                return ($"Login as {owner} complete", "Login Successfully");
-            }
-            else
-            {
-                return ("Wrong password. Try again", "Login Failed");
-            }
+            if (obj == null || GetType() != obj.GetType())
+                return false;
+
+            BankAccount other = (BankAccount)obj;
+
+            return AccountNumber.Equals(other.AccountNumber);
         }
 
-        public void showPassword()
+        public override int GetHashCode()
         {
-            password = noCensorshipPassword;
+            return AccountNumber.GetHashCode();
         }
 
-        public void unShowPassword()
+        public override string ToString()
         {
-            password = "********";
+            return $"Owner:{Owner}, Account number:{AccountNumber}, Balance:${Balance}";
         }
     }
 }
