@@ -6,7 +6,7 @@ namespace BankManager
     internal sealed class Bank
     {
         private readonly List<BankAccount> _accounts = new List<BankAccount>();
-        private readonly Dictionary<string, User> _users = new Dictionary<string, User>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, User> _users = new Dictionary<string, User>(User.UsernameComparer);
 
         private User _currentUser;
 
@@ -16,11 +16,7 @@ namespace BankManager
 
         public Bank(string name)
         {
-            if (name == null)
-                throw new ArgumentNullException(nameof(name));
-
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException(nameof(name) + " cannot be empty", nameof(name));
+            NameValidation(name);
 
             Name = name;
         }
@@ -30,24 +26,20 @@ namespace BankManager
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
-            if (data.Name == null)
-                throw new ArgumentNullException(nameof(data.Name));
-
-            if (string.IsNullOrWhiteSpace(data.Name))
-                throw new ArgumentException(nameof(data.Name) + " cannot be empty", nameof(data.Name));
+            NameValidation(data.Name);
 
             if (data.Users == null)
                 throw new ArgumentNullException(nameof(data.Users));
 
-            foreach (UserData user in data.Users)
-                if (user == null)
+            foreach (UserData userData in data.Users)
+                if (userData == null)
                     throw new ArgumentException(nameof(data.Users) + " cannot have a null element", nameof(data.Users));
 
             if (data.Accounts == null)
                 throw new ArgumentNullException(nameof(data.Accounts));
 
-            foreach (AccountData account in data.Accounts)
-                if (account == null)
+            foreach (AccountData accountData in data.Accounts)
+                if (accountData == null)
                     throw new ArgumentException(nameof(data.Accounts) + " cannot have a null element", nameof(data.Accounts));
 
             Name = data.Name;
@@ -92,7 +84,7 @@ namespace BankManager
 
         public bool Login(string username, string password)
         {
-            UsernameValidation(username);
+            User.UsernameValidation(username);
 
             if (password == null)
                 throw new ArgumentNullException(nameof(password));
@@ -274,7 +266,7 @@ namespace BankManager
 
         private void RequireFreeUsername(string username)
         {
-            UsernameValidation(username);
+            User.UsernameValidation(username);
 
             if (_users.ContainsKey(username))
                 throw new UsernameTakenException($"Username '{username}' is already taken");
@@ -293,26 +285,26 @@ namespace BankManager
 
             int adminsCount = 0;
 
-            foreach (User u in _users.Values)
-                if (u.Role == Role.Admin)
+            foreach (User existingUser in _users.Values)
+                if (existingUser.Role == Role.Admin)
                     adminsCount++;
 
             if (adminsCount <= 1)
                 throw new LastAdminException("The last admin of the bank cannot be deleted");
         }
 
-        private static void UsernameValidation(string username)
+        private static void NameValidation(string name)
         {
-            if (username == null)
-                throw new ArgumentNullException(nameof(username));
+            if (name == null)
+                throw new ArgumentNullException(nameof(name));
 
-            if (string.IsNullOrWhiteSpace(username))
-                throw new ArgumentException(nameof(username) + " cannot be empty", nameof(username));
+            if (string.IsNullOrWhiteSpace(name))
+                throw new ArgumentException(nameof(name) + " cannot be empty", nameof(name));
         }
 
         private User GetUser(string username)
         {
-            UsernameValidation(username);
+            User.UsernameValidation(username);
 
             if (!_users.TryGetValue(username, out User user))
                 throw new UserNotFoundException($"User '{username}' is not found");

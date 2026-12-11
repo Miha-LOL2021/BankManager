@@ -14,6 +14,10 @@ namespace BankManager
         private const int HASH_BYTES = 32;
         private const int ITERATIONS = 100000;
 
+        // Usernames are compared without case everywhere: "Miha" and "miha" are the same user.
+        // Bank uses the same comparer for its dictionary, so the rule lives in one place
+        public static readonly StringComparer UsernameComparer = StringComparer.OrdinalIgnoreCase;
+
         private byte[] _salt;
         private string _passwordHash;
 
@@ -25,24 +29,9 @@ namespace BankManager
 
         public User(string name, string familyName, Role role, string username, string password)
         {
-            if (name == null)
-                throw new ArgumentNullException(nameof(name));
-
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException(nameof(name) + " cannot be empty", nameof(name));
-
-            if (familyName == null)
-                throw new ArgumentNullException(nameof(familyName));
-
-            if (string.IsNullOrWhiteSpace(familyName))
-                throw new ArgumentException(nameof(familyName) + " cannot be empty", nameof(familyName));
-
-            if (username == null)
-                throw new ArgumentNullException(nameof(username));
-
-            if (string.IsNullOrWhiteSpace(username))
-                throw new ArgumentException(nameof(username) + " cannot be empty", nameof(username));
-
+            TextValidation(name, nameof(name));
+            TextValidation(familyName, nameof(familyName));
+            UsernameValidation(username);
             PasswordValidation(password);
 
             Name = name;
@@ -58,35 +47,11 @@ namespace BankManager
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
-            if (data.Name == null)
-                throw new ArgumentNullException(nameof(data.Name));
-
-            if (string.IsNullOrWhiteSpace(data.Name))
-                throw new ArgumentException(nameof(data.Name) + " cannot be empty", nameof(data.Name));
-
-            if (data.FamilyName == null)
-                throw new ArgumentNullException(nameof(data.FamilyName));
-
-            if (string.IsNullOrWhiteSpace(data.FamilyName))
-                throw new ArgumentException(nameof(data.FamilyName) + " cannot be empty", nameof(data.FamilyName));
-
-            if (data.Username == null)
-                throw new ArgumentNullException(nameof(data.Username));
-
-            if (string.IsNullOrWhiteSpace(data.Username))
-                throw new ArgumentException(nameof(data.Username) + " cannot be empty", nameof(data.Username));
-
-            if (data.Salt == null)
-                throw new ArgumentNullException(nameof(data.Salt));
-
-            if (string.IsNullOrWhiteSpace(data.Salt))
-                throw new ArgumentException(nameof(data.Salt) + " cannot be empty", nameof(data.Salt));
-
-            if (data.PasswordHash == null)
-                throw new ArgumentNullException(nameof(data.PasswordHash));
-
-            if (string.IsNullOrWhiteSpace(data.PasswordHash))
-                throw new ArgumentException(nameof(data.PasswordHash) + " cannot be empty", nameof(data.PasswordHash));
+            TextValidation(data.Name, nameof(data.Name));
+            TextValidation(data.FamilyName, nameof(data.FamilyName));
+            UsernameValidation(data.Username);
+            TextValidation(data.Salt, nameof(data.Salt));
+            TextValidation(data.PasswordHash, nameof(data.PasswordHash));
 
             Name = data.Name;
             FamilyName = data.FamilyName;
@@ -94,6 +59,21 @@ namespace BankManager
             Role = data.Role;
             _salt = Convert.FromBase64String(data.Salt);
             _passwordHash = data.PasswordHash;
+        }
+
+        // The one rule for a valid username. Bank calls it too before looking a user up
+        public static void UsernameValidation(string username)
+        {
+            TextValidation(username, nameof(username));
+        }
+
+        private static void TextValidation(string value, string paramName)
+        {
+            if (value == null)
+                throw new ArgumentNullException(paramName);
+
+            if (string.IsNullOrWhiteSpace(value))
+                throw new ArgumentException(paramName + " cannot be empty", paramName);
         }
 
         private static byte[] MakeSalt()
@@ -207,12 +187,12 @@ namespace BankManager
 
         public override bool Equals(object obj)
         {
-            return obj is User owner && string.Equals(Username, owner.Username, StringComparison.OrdinalIgnoreCase);
+            return obj is User other && UsernameComparer.Equals(Username, other.Username);
         }
 
         public override int GetHashCode()
         {
-            return StringComparer.OrdinalIgnoreCase.GetHashCode(Username);
+            return UsernameComparer.GetHashCode(Username);
         }
 
         public override string ToString()

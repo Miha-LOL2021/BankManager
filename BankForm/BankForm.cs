@@ -4,12 +4,12 @@ using System.Windows.Forms;
 
 namespace BankManager
 {
-    public partial class BankForm : Form
+    internal partial class BankForm : Form
     {
         private readonly Bank _bank;
 
         // The bank is loaded in Program before the form opens
-        internal BankForm(Bank bank)
+        public BankForm(Bank bank)
         {
             if (bank == null)
                 throw new ArgumentNullException(nameof(bank));
