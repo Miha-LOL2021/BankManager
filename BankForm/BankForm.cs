@@ -16,35 +16,62 @@ namespace Project3
 
         private void btnRegister_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.RegisterCustomer(txtName.Text, txtFamilyName.Text, txtUsername.Text, txtPassword.Text), then ShowInfo(...) via Run(...)
+            Run(() =>
+            {
+                Role role = _bank.RegisterCustomer(txtName.Text, txtFamilyName.Text, txtUsername.Text, txtPassword.Text);
+
+                if (role == Role.Admin)
+                    ShowInfo("Registration as admin completed. You can log in now");
+                else
+                    ShowInfo("Registration completed. You can log in now");
+
+                txtName.Clear();
+                txtFamilyName.Clear();
+                txtPassword.Clear();
+            });
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.Login(txtUsername.Text, txtPassword.Text); if it returns false -> ShowError("Wrong username or password"), then txtPassword.Clear() via Run(...)
+            Run(() =>
+            {
+                if (_bank.Login(txtUsername.Text, txtPassword.Text))
+                    ShowInfo("Login completed. You can use the app now");
+                else
+                    ShowError("Login failed. Wrong username or password");
+
+                txtPassword.Clear();
+            });
         }
 
         private void btnLogout_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.Logout() via Run(...)
+            Run(() => _bank.Logout());
         }
 
         private void btnChangePassword_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.ChangePassword(txtPassword.Text, txtNewMyPassword.Text), then clear both fields via Run(...)
+            Run(() =>
+            {
+                _bank.ChangePassword(txtPassword.Text, txtNewMyPassword.Text);
+
+                ShowInfo("Password changed. You can log in with the new password now");
+
+                txtPassword.Clear();
+                txtNewMyPassword.Clear();
+            });
         }
 
         private void btnOpenAccount_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.OpenAccount() via Run(...)
+            Run(() => _bank.OpenAccount());
         }
 
         private void btnOpenSavings_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.OpenSavingsAccount(numInterestRate.Value) via Run(...)
+            Run(() => _bank.OpenSavingsAccount(numInterestRate.Value));
         }
 
-        // Example: every button calls one Bank method inside Run(...)
         private void btnDeposit_Click(object sender, EventArgs e)
         {
             Run(() => _bank.Deposit(numAmount.Value));
@@ -52,37 +79,78 @@ namespace Project3
 
         private void btnWithdraw_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.Withdraw(numAmount.Value) via Run(...)
+            Run(() => _bank.Withdraw(numAmount.Value));
         }
 
         private void btnDeleteMyAccount_Click(object sender, EventArgs e)
         {
-            // TODO: call if (Confirm(...)) -> _bank.DeleteCurrentAccount() via Run(...)
+            Run(() =>
+            {
+                if (Confirm("Are you sure you want to close your account? Your balance will be lost. This cannot be undone"))
+                    _bank.DeleteCurrentAccount();
+            });
         }
 
         private void btnDeleteMe_Click(object sender, EventArgs e)
         {
-            // TODO: call if (Confirm(...)) -> _bank.DeleteCurrentAccountAndUser() via Run(...)
+            Run(() =>
+            {
+                if (Confirm("Are you sure you want to delete yourself from the system? Your user and your account will be lost. This cannot be undone"))
+                    _bank.DeleteCurrentAccountAndUser();
+            });
         }
 
         private void btnResetPassword_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.ResetPassword(txtTargetUsername.Text, txtNewPassword.Text) via Run(...)
+            Run(() =>
+            {
+                _bank.ResetPassword(txtTargetUsername.Text, txtNewPassword.Text);
+
+                ShowInfo($"Password of '{txtTargetUsername.Text}' is reset");
+
+                txtTargetUsername.Clear();
+                txtNewPassword.Clear();
+            });
         }
 
         private void btnDeleteAccount_Click(object sender, EventArgs e)
         {
-            // TODO: call if (Confirm(...)) -> _bank.DeleteAccount(txtTargetUsername.Text) via Run(...)
+            Run(() =>
+            {
+                if (Confirm("Are you sure you want to close this account? The balance of this account will be lost. This cannot be undone"))
+                {
+                    _bank.DeleteAccount(txtTargetUsername.Text);
+
+                    txtTargetUsername.Clear();
+                }
+            });
         }
 
         private void btnDeleteUser_Click(object sender, EventArgs e)
         {
-            // TODO: call if (Confirm(...)) -> _bank.DeleteAccountAndUser(txtTargetUsername.Text) via Run(...)
+            Run(() =>
+            {
+                if (Confirm("Are you sure you want to delete this user from the system? The user and the account will be lost. This cannot be undone"))
+                {
+                    _bank.DeleteAccountAndUser(txtTargetUsername.Text);
+
+                    txtTargetUsername.Clear();
+                }
+            });
         }
 
         private void btnCreateAdmin_Click(object sender, EventArgs e)
         {
-            // TODO: call _bank.CreateAdmin(txtName.Text, txtFamilyName.Text, txtTargetUsername.Text, txtNewPassword.Text) via Run(...)
+            Run(() =>
+            {
+                _bank.CreateAdmin(txtName.Text, txtFamilyName.Text, txtTargetUsername.Text, txtNewPassword.Text);
+
+                ShowInfo($"Admin '{txtTargetUsername.Text}' is created");
+
+                txtName.Clear();
+                txtFamilyName.Clear();
+                txtNewPassword.Clear();
+            });
         }
 
         // Runs a bank operation, shows its error if it fails and updates the screen anyway

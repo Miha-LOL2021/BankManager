@@ -69,15 +69,21 @@ namespace Project3
             GetAccountOf(_currentUser).Withdraw(amount);
         }
 
-        public void RegisterCustomer(string name, string familyName, string username, string password)
+        public Role RegisterCustomer(string name, string familyName, string username, string password)
         {
             RequireFreeUsername(username);
 
             // The very first user of the bank becomes its admin
             if (_users.Count == 0)
+            {
                 CreateAdmin(name, familyName, username, password);
-            else
-                _users.Add(username, new User(name, familyName, Role.Customer, username, password));
+
+                return Role.Admin;
+            }
+
+            _users.Add(username, new User(name, familyName, Role.Customer, username, password));
+
+            return Role.Customer;
         }
 
         public void CreateAdmin(string name, string familyName, string username, string password)
