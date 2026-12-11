@@ -1,15 +1,22 @@
 ﻿using System;
+using System.IO;
 using System.Windows.Forms;
 
-namespace Project3
+namespace BankManager
 {
     public partial class BankForm : Form
     {
-        private readonly Bank _bank = new Bank("Bank Manager");
+        private readonly Bank _bank;
 
-        public BankForm()
+        // The bank is loaded in Program before the form opens
+        internal BankForm(Bank bank)
         {
+            if (bank == null)
+                throw new ArgumentNullException(nameof(bank));
+
             InitializeComponent();
+
+            _bank = bank;
 
             RefreshView();
         }
@@ -159,11 +166,17 @@ namespace Project3
             try
             {
                 operation();
+
+                BankStorage.Save(_bank.ToData());
             }
             catch (Exception ex) when (ex is BankException || ex is ArgumentException || ex is InvalidOperationException)
             {
                 // ArgumentException adds "Parameter name: ..." on a second line, the user does not need it
                 ShowError(ex.Message.Split(new[] { Environment.NewLine }, StringSplitOptions.None)[0]);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                ShowError("Could not save " + BankStorage.DataFile + ":" + Environment.NewLine + ex.Message);
             }
 
             RefreshView();

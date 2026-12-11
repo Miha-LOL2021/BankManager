@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Project3
+namespace BankManager
 {
     internal sealed class Bank
     {
@@ -23,6 +23,71 @@ namespace Project3
                 throw new ArgumentException(nameof(name) + " cannot be empty", nameof(name));
 
             Name = name;
+        }
+
+        public Bank(BankData data)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (data.Name == null)
+                throw new ArgumentNullException(nameof(data.Name));
+
+            if (string.IsNullOrWhiteSpace(data.Name))
+                throw new ArgumentException(nameof(data.Name) + " cannot be empty", nameof(data.Name));
+
+            if (data.Users == null)
+                throw new ArgumentNullException(nameof(data.Users));
+
+            foreach (UserData user in data.Users)
+                if (user == null)
+                    throw new ArgumentException(nameof(data.Users) + " cannot have a null element", nameof(data.Users));
+
+            if (data.Accounts == null)
+                throw new ArgumentNullException(nameof(data.Accounts));
+
+            foreach (AccountData account in data.Accounts)
+                if (account == null)
+                    throw new ArgumentException(nameof(data.Accounts) + " cannot have a null element", nameof(data.Accounts));
+
+            Name = data.Name;
+
+            foreach (UserData userData in data.Users)
+            {
+                User user = new User(userData);
+
+                _users.Add(user.Username, user);
+            }
+
+            foreach (AccountData accountData in data.Accounts)
+            {
+                if (accountData.InterestRateInPercent.HasValue)
+                    _accounts.Add(new SavingsAccount(accountData, GetUser(accountData.OwnerUsername)));
+                else
+                    _accounts.Add(new BankAccount(accountData, GetUser(accountData.OwnerUsername)));
+            }
+        }
+
+        public BankData ToData()
+        {
+            List<AccountData> accounts = new List<AccountData>();
+
+            foreach (BankAccount account in _accounts)
+                accounts.Add(account.ToData());
+
+            List<UserData> users = new List<UserData>();
+
+            foreach (User user in _users.Values)
+                users.Add(user.ToData());
+
+            BankData data = new BankData
+            {
+                Name = Name,
+                Accounts = accounts,
+                Users = users
+            };
+
+            return data;
         }
 
         public bool Login(string username, string password)

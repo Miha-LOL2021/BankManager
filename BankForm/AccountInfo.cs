@@ -1,4 +1,4 @@
-﻿namespace Project3
+﻿namespace BankManager
 {
     // Read-only row for the accounts table. Holds no password data
     internal sealed class AccountInfo
@@ -18,7 +18,7 @@
             if (account is SavingsAccount savings)
             {
                 Type = "Savings";
-                InterestRate = savings.InterestRate;
+                InterestRate = savings.InterestRateInPercent;
             }
             else
             {

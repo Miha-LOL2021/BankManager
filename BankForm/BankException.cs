@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Project3
+namespace BankManager
 {
     // Base class for all bank errors, so the form can catch them in one place
     internal class BankException : Exception

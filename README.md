@@ -13,6 +13,11 @@ I rewrote this project once. The first version had almost everything in the form
 - `BankAccount` and `SavingsAccount` only deal with money.
 - Errors are my own exceptions (`UsernameTakenException`, `LastAdminException` and so on). They all come from `BankException`, so the form catches them in one place and shows the message.
 - `BankForm` reads the fields, calls one `Bank` method per button and redraws the screen.
+- `BankStorage` reads and writes the save file. `Bank` turns itself into plain `UserData`/`AccountData` objects for it and is rebuilt from them on start, so `Bank` itself knows nothing about files or JSON.
+
+## How data is saved
+
+Everything is saved to `accounts.json` next to the exe after every successful action. Passwords are not in there, only each user's salt and hash. If the file is broken when the app starts, it shows what's wrong and closes instead of starting with an empty bank, so the file doesn't get overwritten.
 
 ## How passwords are stored
 
@@ -20,7 +25,7 @@ The password itself is never kept. Each user gets a random 16-byte salt, and the
 
 ## How to run
 
-1. Open `BankForm/Project3.csproj` in Visual Studio (it's .NET Framework 4.7.2, so Windows only).
+1. Open `BankForm/BankManager.csproj` in Visual Studio (it's .NET Framework 4.7.2, so Windows only).
 2. Restore NuGet packages if Visual Studio asks.
 3. Run it and register. The first user is the admin.
 
@@ -28,6 +33,5 @@ Passwords need 8 to 32 characters, with at least 3 capital letters, 2 digits and
 
 ## Known issues
 
-- Nothing is saved yet, so everything is gone when you close the app. Next step is a JSON file that keeps only the salts and hashes, not the passwords.
 - Each user can have only one account.
 - Interest is added on every deposit, not over time like in a real bank.

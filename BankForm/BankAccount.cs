@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Project3
+namespace BankManager
 {
     internal class BankAccount
     {
@@ -18,6 +18,37 @@ namespace Project3
             Owner = owner;
             AccountNumber = Guid.NewGuid();
             Balance = 0;
+        }
+
+        public BankAccount(AccountData data, User owner)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (data.Balance < 0)
+                throw new ArgumentException(nameof(data.Balance) + " cannot be negative", nameof(data.Balance));
+
+            if (owner == null)
+                throw new ArgumentNullException(nameof(owner));
+
+            if (data.AccountNumber == Guid.Empty)
+                throw new ArgumentException(nameof(data.AccountNumber) + " cannot be empty", nameof(data.AccountNumber));
+
+            Owner = owner;
+            AccountNumber = data.AccountNumber;
+            Balance = data.Balance;
+        }
+
+        public virtual AccountData ToData()
+        {
+            AccountData data = new AccountData
+            {
+                OwnerUsername = Owner.Username,
+                AccountNumber = AccountNumber,
+                Balance = Balance
+            };
+
+            return data;
         }
 
         public virtual void Deposit(decimal amount)

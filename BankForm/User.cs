@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Security.Cryptography;
 
-namespace Project3
+namespace BankManager
 {
     internal sealed class User
     {
@@ -15,7 +15,7 @@ namespace Project3
         private const int ITERATIONS = 100000;
 
         private byte[] _salt;
-        private string _hashPassword;
+        private string _passwordHash;
 
         public string Name { get; }
         public string FamilyName { get; }
@@ -50,7 +50,50 @@ namespace Project3
             Role = role;
             Username = username;
             _salt = MakeSalt();
-            _hashPassword = MakeHash(password, _salt);
+            _passwordHash = MakeHash(password, _salt);
+        }
+
+        public User(UserData data)
+        {
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+
+            if (data.Name == null)
+                throw new ArgumentNullException(nameof(data.Name));
+
+            if (string.IsNullOrWhiteSpace(data.Name))
+                throw new ArgumentException(nameof(data.Name) + " cannot be empty", nameof(data.Name));
+
+            if (data.FamilyName == null)
+                throw new ArgumentNullException(nameof(data.FamilyName));
+
+            if (string.IsNullOrWhiteSpace(data.FamilyName))
+                throw new ArgumentException(nameof(data.FamilyName) + " cannot be empty", nameof(data.FamilyName));
+
+            if (data.Username == null)
+                throw new ArgumentNullException(nameof(data.Username));
+
+            if (string.IsNullOrWhiteSpace(data.Username))
+                throw new ArgumentException(nameof(data.Username) + " cannot be empty", nameof(data.Username));
+
+            if (data.Salt == null)
+                throw new ArgumentNullException(nameof(data.Salt));
+
+            if (string.IsNullOrWhiteSpace(data.Salt))
+                throw new ArgumentException(nameof(data.Salt) + " cannot be empty", nameof(data.Salt));
+
+            if (data.PasswordHash == null)
+                throw new ArgumentNullException(nameof(data.PasswordHash));
+
+            if (string.IsNullOrWhiteSpace(data.PasswordHash))
+                throw new ArgumentException(nameof(data.PasswordHash) + " cannot be empty", nameof(data.PasswordHash));
+
+            Name = data.Name;
+            FamilyName = data.FamilyName;
+            Username = data.Username;
+            Role = data.Role;
+            _salt = Convert.FromBase64String(data.Salt);
+            _passwordHash = data.PasswordHash;
         }
 
         private static byte[] MakeSalt()
@@ -111,6 +154,21 @@ namespace Project3
                 throw new ArgumentException(nameof(password) + $" must have at least {MIN_DIGITS_COUNT} digit(s) in it", nameof(password));
         }
 
+        public UserData ToData()
+        {
+            UserData data = new UserData
+            {
+                Name = Name,
+                FamilyName = FamilyName,
+                Username = Username,
+                Role = Role,
+                Salt = Convert.ToBase64String(_salt),
+                PasswordHash = _passwordHash
+            };
+
+            return data;
+        }
+
         public bool CheckPassword(string password)
         {
             if (password == null)
@@ -119,7 +177,7 @@ namespace Project3
             if (string.IsNullOrWhiteSpace(password))
                 throw new ArgumentException(nameof(password) + " cannot be empty", nameof(password));
 
-            return MakeHash(password, _salt) == _hashPassword;
+            return MakeHash(password, _salt) == _passwordHash;
         }
 
         public void ChangePassword(string oldPassword, string newPassword)
@@ -132,11 +190,11 @@ namespace Project3
 
             PasswordValidation(newPassword);
 
-            if (MakeHash(oldPassword, _salt) != _hashPassword)
+            if (MakeHash(oldPassword, _salt) != _passwordHash)
                 throw new InvalidOperationException("The old password you entered does not match the current password");
 
             _salt = MakeSalt();
-            _hashPassword = MakeHash(newPassword, _salt);
+            _passwordHash = MakeHash(newPassword, _salt);
         }
 
         public void ResetPassword(string newPassword)
@@ -144,7 +202,7 @@ namespace Project3
             PasswordValidation(newPassword);
 
             _salt = MakeSalt();
-            _hashPassword = MakeHash(newPassword, _salt);
+            _passwordHash = MakeHash(newPassword, _salt);
         }
 
         public override bool Equals(object obj)

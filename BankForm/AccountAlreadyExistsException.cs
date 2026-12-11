@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Project3
+namespace BankManager
 {
     internal sealed class AccountAlreadyExistsException : BankException
     {

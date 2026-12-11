@@ -1,4 +1,4 @@
-﻿namespace Project3
+﻿namespace BankManager
 {
     internal enum Role
     {
