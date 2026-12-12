@@ -4,6 +4,22 @@ A small bank app I made in C# with Windows Forms. You register, log in, open a r
 
 The first person who registers becomes the admin. The admin sees all accounts in the table and can reset someone's password, close their account, delete a user or add another admin. Everyone else only sees their own account.
 
+## Screenshots
+
+Logged in as the admin: the admin tools are on top and the table shows every account in the bank.
+
+![Admin view](docs/admin-view.png)
+
+A normal user only sees their own account, and the admin panel is hidden.
+
+![Customer view](docs/customer-view.png)
+
+If something is wrong, for example the password is too short, the app says what exactly instead of crashing.
+
+![Registration error](docs/register-error.png)
+
+The names in the screenshots are made up.
+
 ## How it's built
 
 I rewrote this project once. The first version had almost everything in the form, so now it's split up:
